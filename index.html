@@ -3,41 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>互动板书测试 · s10</title>
+<title>互动板书 · s10（Yomu 模板）</title>
+<script type="application/json" id="encoding-spec">
+{
+"name": "yomu-interactive-template",
+"version": 1,
+"lessonId": "s10",
+"lessonTitle": "Asking the world for cooperation — s10 visual",
+"bundle": {
+"playerData": "./data/player-data.json",
+"fields": ["title", "script", "stepAudio", "enAudio", "jaAudio", "output", "wordIndex"],
+"script": "drawcast v2 script: steps[].do[].add elements {id, type, text|label}; steps[].say is the English narration; steps[].ja is the Japanese read aloud",
+"wordIndex": "element id -> {id, step, type, label, entries[{lemma, reading, meaning, status}], say, ja}; status is known | learning | encountered",
+"audio": "audio/en-stepN.wav and audio/ja-stepN.wav; enAudio[i] {url, duration}; jaAudio[] {step, url, duration, text}"
+},
+"timeline": {
+"schedule": "{stepStarts, stepEnds, duration} from player.load(stepAudio)",
+"board": "1920x1080, fitted to container; re-fit on resize and orientationchange",
+"branchStepSeconds": 10
+},
+"clickInfo": {
+"fields": ["t (seconds, 1 decimal, the click moment)", "step", "stepStart/stepEnd (seconds)", "id (element id)", "type (rectangle | text | arrow | line | ellipse)", "label (display text)", "entries[{lemma, reading, meaning, status}]", "say (what the step teaches)"],
+"copyFormat": "one question line, blank line, then a block with 时间 / 步骤 / 元素 / 词 / 这一步在讲"
+},
+"branches": {
+"model": "{id, name, createdAt, parentStep, question, answer, steps[{say, ja}]}",
+"storage": "localStorage key yomu-template:branches:<lessonId>",
+"rules": ["the original branch is never modified", "branch steps are appended after the original duration", "branch steps are text-only, 10s each", "export as JSON (copy or download) for the Yomu archive"]
+},
+"deepseek": {
+"endpoint": "https://api.deepseek.com/chat/completions",
+"model": "deepseek-chat",
+"stream": true,
+"sse": "data: {...} lines, [DONE] terminator; render incrementally; stop via AbortController",
+"key": "settings input only; stored in localStorage key yomu-template:deepseek-key on the device; NEVER written into any file",
+"mock": "?dsMock=1 returns a canned stream (test only)"
+},
+"hardRules": [
+"Japanese ALWAYS in original Japanese script (います, せいふ); NEVER romaji or homophone substitutes (no imasu)",
+"Answers in Chinese; teach, don't summarize",
+"No backend: questions go to chat via copy, or to DeepSeek in-template"
+],
+"ui": {
+"toolbar": "fixed on top, icon-only buttons: play/pause, takeover, ask, settings; steps and branches are dropdowns",
+"rotation": "responsive layout; board re-fits on resize/orientationchange"
+}
+}
+</script>
 <link rel="stylesheet" href="./app.css">
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; background: #f8f9fa; color: #1e1e1e; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 12px 12px 40px; }
-  h1 { font-size: 20px; margin: 8px 0 4px; }
-  .sub { color: #666; margin: 0 0 12px; font-size: 14px; }
-  .excal-wrap { width: 100%; height: 62vh; min-height: 380px; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; background: #fff; }
-  .excal-wrap .excalidraw { height: 100%; }
-  .caption { margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; min-height: 42px; line-height: 1.5; font-size: 15px; }
-  .controls { display: flex; gap: 10px; align-items: center; margin: 12px 0 8px; }
-  .controls button { font-size: 17px; padding: 10px 18px; border-radius: 8px; border: 1px solid #adb5bd; background: #fff; }
-  .controls button:active { background: #e9ecef; }
-  .time { margin-left: auto; font-variant-numeric: tabular-nums; color: #495057; }
-  .seek { width: 100%; height: 28px; }
-  .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-  .step { font-size: 15px; padding: 8px 12px; border-radius: 999px; border: 1px solid #adb5bd; background: #fff; }
-  .step.on { background: #1971c2; color: #fff; border-color: #1971c2; }
-  .step:disabled { opacity: 0.5; }
-  .inspector { border: 1px solid #dee2e6; border-radius: 8px; background: #fff; padding: 12px; margin-top: 4px; font-size: 16px; }
-  .inspector .ins-head { font-size: 17px; font-weight: 700; }
-  .inspector .dim { color: #868e96; font-size: 13px; margin: 4px 0 10px; }
-  .inspector .entries { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .inspector .entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 16px; }
-  .inspector .entry .word { font-weight: 700; font-size: 18px; }
-  .inspector .entry .reading { color: #555; }
-  .inspector .entry .meaning { color: #333; }
-  .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
-  .pill.known { background: #d9f2dd; color: #176b2e; }
-  .pill.learning { background: #ffefc2; color: #7a5b00; }
-  .pill.encountered { background: #eee; color: #555; }
-  .inspector .say { margin-top: 10px; color: #555; font-size: 14px; line-height: 1.5; }
-  .inspector button { font-size: 16px; padding: 10px 16px; border-radius: 8px; border: 1px solid #1971c2; background: #1971c2; color: #fff; margin-top: 12px; }
-  .note { color: #666; font-size: 13px; margin: 10px 0 0; }
+* { box-sizing: border-box;}
+body { margin: 0; font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; background: #f8f9fa; color: #1e1e1e;}
+.wrap { max-width: 960px; margin: 0 auto; padding: 12px 12px 40px;}
+h1 { font-size: 20px; margin: 8px 0 4px;}
+.sub { color: #666; margin: 0 0 12px; font-size: 14px;}
+.toolbar { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 8px 10px; margin: 0 -10px 12px; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #dee2e6;}
+.toolbar button { font-size: 18px; line-height: 1; width: 40px; height: 40px; padding: 0; border-radius: 10px; border: 1px solid #dee2e6; background: #fff; cursor: pointer; flex: none;}
+.toolbar button:active { background: #e9ecef;}
+.toolbar select { font-size: 15px; max-width: 180px; height: 40px; padding: 0 6px; border-radius: 10px; border: 1px solid #dee2e6; background: #fff; min-width: 0;}
+.toolbar.time { margin-left: auto; font-variant-numeric: tabular-nums; color: #495057; font-size: 14px; white-space: nowrap;}
+.excal-wrap { width: 100%; height: 62vh; min-height: 380px; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; background: #fff;}
+.excal-wrap.excalidraw { height: 100%;}
+.caption { margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; min-height: 42px; line-height: 1.5; font-size: 15px;}
+.seek { width: 100%; height: 28px;}
+.inspector { border: 1px solid #dee2e6; border-radius: 8px; background: #fff; padding: 12px; margin-top: 4px; font-size: 16px;}
+.inspector.ins-head { font-size: 17px; font-weight: 700;}
+.inspector.dim { color: #868e96; font-size: 13px; margin: 4px 0 10px;}
+.inspector.entries { margin-top: 10px; display: flex; flex-direction: column; gap: 8px;}
+.inspector.entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 16px;}
+.inspector.entry.word { font-weight: 700; font-size: 18px;}
+.inspector.entry.reading { color: #555;}
+.inspector.entry.meaning { color: #333;}
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 999px;}
+.pill.known { background: #d9f2dd; color: #176b2e;}
+.pill.learning { background: #ffefc2; color: #7a5b00;}
+.pill.encountered { background: #eee; color: #555;}
+.inspector.say { margin-top: 10px; color: #555; font-size: 14px; line-height: 1.5;}
+.inspector button { font-size: 16px; padding: 10px 16px; border-radius: 8px; border: 1px solid #1971c2; background: #1971c2; color: #fff; margin-top: 12px;}
+.ask,.settings { border: 1px solid #dee2e6; border-radius: 8px; background: #fff; padding: 12px; margin-top: 12px; font-size: 15px;}
+.ask-head { font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;}
+.ask textarea,.settings input { width: 100%; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid #ced4da; margin: 6px 0; font-family: inherit;}
+.ask-modes { display: flex; gap: 8px; margin: 4px 0;}
+.ask-modes button { font-size: 14px; padding: 8px 12px; border-radius: 999px; border: 1px solid #adb5bd; background: #fff;}
+.ask-modes button.on { background: #1971c2; color: #fff; border-color: #1971c2;}
+.ask-actions { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap;}
+.ask-actions button { font-size: 15px; padding: 9px 14px; border-radius: 8px; border: 1px solid #1971c2; background: #1971c2; color: #fff;}
+.ask-actions button:disabled { opacity: 0.5;}
+.ask.answer { white-space: pre-wrap; line-height: 1.6; background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 10px 12px; margin: 8px 0;}
+.ask.err { color: #c92a2a; font-size: 14px;}
+.ask.x { font-size: 15px; padding: 4px 10px; border-radius: 8px; border: 1px solid #dee2e6; background: #fff;}
+.dim { color: #868e96; font-size: 13px;}
+.note { color: #666; font-size: 13px; margin: 10px 0 0;}
+@media (orientation: landscape) and (max-height: 500px) {
+.excal-wrap { height: 78vh; min-height: 300px;}
+}
 </style>
 <script>window.EXCALIDRAW_ASSET_PATH = "./player/";</script>
 <script type="module" src="./player/main.js"></script>
