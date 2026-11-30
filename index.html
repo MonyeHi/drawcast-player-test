@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互动板书测试 · s10</title>
+<link rel="stylesheet" href="./app.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; background: #f8f9fa; color: #1e1e1e; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 12px 12px 40px; }
+  h1 { font-size: 20px; margin: 8px 0 4px; }
+  .sub { color: #666; margin: 0 0 12px; font-size: 14px; }
+  .excal-wrap { width: 100%; height: 62vh; min-height: 380px; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; background: #fff; }
+  .excal-wrap .excalidraw { height: 100%; }
+  .caption { margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; min-height: 42px; line-height: 1.5; font-size: 15px; }
+  .controls { display: flex; gap: 10px; align-items: center; margin: 12px 0 8px; }
+  .controls button { font-size: 17px; padding: 10px 18px; border-radius: 8px; border: 1px solid #adb5bd; background: #fff; }
+  .controls button:active { background: #e9ecef; }
+  .time { margin-left: auto; font-variant-numeric: tabular-nums; color: #495057; }
+  .seek { width: 100%; height: 28px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .step { font-size: 15px; padding: 8px 12px; border-radius: 999px; border: 1px solid #adb5bd; background: #fff; }
+  .step.on { background: #1971c2; color: #fff; border-color: #1971c2; }
+  .step:disabled { opacity: 0.5; }
+  .inspector { border: 1px solid #dee2e6; border-radius: 8px; background: #fff; padding: 12px; margin-top: 4px; font-size: 16px; }
+  .inspector .ins-head { font-size: 17px; font-weight: 700; }
+  .inspector .dim { color: #868e96; font-size: 13px; margin: 4px 0 10px; }
+  .inspector .entries { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .inspector .entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 16px; }
+  .inspector .entry .word { font-weight: 700; font-size: 18px; }
+  .inspector .entry .reading { color: #555; }
+  .inspector .entry .meaning { color: #333; }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+  .pill.known { background: #d9f2dd; color: #176b2e; }
+  .pill.learning { background: #ffefc2; color: #7a5b00; }
+  .pill.encountered { background: #eee; color: #555; }
+  .inspector .say { margin-top: 10px; color: #555; font-size: 14px; line-height: 1.5; }
+  .inspector button { font-size: 16px; padding: 10px 16px; border-radius: 8px; border: 1px solid #1971c2; background: #1971c2; color: #fff; margin-top: 12px; }
+  .note { color: #666; font-size: 13px; margin: 10px 0 0; }
+</style>
+<script>window.EXCALIDRAW_ASSET_PATH = "./player/";</script>
+<script type="module" src="./player/main.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
